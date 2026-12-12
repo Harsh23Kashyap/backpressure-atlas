@@ -1,0 +1,2 @@
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261101
+Darwin Harshs-MacBook-Pro.local 25.6.0 Darwin Kernel Version 25.6.0: Sat Jul 11 15:27:27 PDT 2026; root:xnu-12377.161.13~4/RELEASE_ARM64_T6041 arm64
