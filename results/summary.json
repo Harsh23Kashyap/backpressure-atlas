@@ -1,0 +1,45 @@
+{
+  "arms": [
+    {
+      "arm": 0,
+      "cases_with_nonservice": 84,
+      "input_case_nonservice": 104,
+      "transfers": 40448
+    },
+    {
+      "arm": 1,
+      "cases_with_nonservice": 84,
+      "input_case_nonservice": 104,
+      "transfers": 40448
+    },
+    {
+      "arm": 2,
+      "cases_with_nonservice": 0,
+      "input_case_nonservice": 0,
+      "transfers": 40448
+    }
+  ],
+  "comparisons": [
+    {
+      "from": 0,
+      "to": 1,
+      "transfer_wins": 0,
+      "transfer_losses": 0,
+      "ties": 316
+    },
+    {
+      "from": 0,
+      "to": 2,
+      "transfer_wins": 0,
+      "transfer_losses": 0,
+      "ties": 316
+    },
+    {
+      "from": 1,
+      "to": 2,
+      "transfer_wins": 0,
+      "transfer_losses": 0,
+      "ties": 316
+    }
+  ]
+}

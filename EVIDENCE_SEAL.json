@@ -1,0 +1,20 @@
+{
+  "PROTOCOL.md": "b704abbf6d8ff5b0aae43e76c8c8be40bd98278e021fad1d815d54e86db2a19c",
+  "data/words.txt": "b36ee0165064fcf530f37e15bf4af5e4a10ee236c0d0422209dc13b8855a608b",
+  "environment/build-after-directory-fix.log": "183b0956c43efe5462d3f7e0b515b54a98a07118ed693bf3a4fb32668b0b753f",
+  "environment/first-build.log": "edd816c3c540884e63e62da1181b5238e20481711e7acb9618d8e1b2590f444e",
+  "environment/tools.txt": "b2b5e25b70a0711edc9c8fee8b98e9fcb1f7a2126ee1228b48a127b6d85c8619",
+  "environment/upstream-hashes.json": "5264afeb480b0570465e630db8d281a01b61ee5a81f7783739436dee1dcad97b",
+  "results/arm0-run.log": "1bdc8a166b7505bfce1c0d1edcd38ff1c5f9cc6fbc5ffc6414d8643d4c6f8470",
+  "results/arm0.csv": "e03a416d2bc9020a21536edbe5603b1a88070853786be04dc1f5eb24b007716d",
+  "results/arm1-run.log": "1bdc8a166b7505bfce1c0d1edcd38ff1c5f9cc6fbc5ffc6414d8643d4c6f8470",
+  "results/arm1.csv": "8013efb12bfdea1c996943cc9e6d1eeaa3fbf50ffa15cf723ba799961e43b362",
+  "results/arm2-run.log": "1bdc8a166b7505bfce1c0d1edcd38ff1c5f9cc6fbc5ffc6414d8643d4c6f8470",
+  "results/arm2.csv": "5368683745be65d6c17e6b8e4c0f6cb3de33013d18a0d3f030f5a453a36268f1",
+  "results/summary.json": "e9fa87f1f1817010fe99b57ab344fdd90149d76aa874b506fddbeea5b648943c",
+  "study/analyze.py": "09d5d3917cee3e807a3b3a33fcfa0116e93b27aa44d1cacaf4b45640820a9615",
+  "study/build.sh": "21eb360cb790df03be56be388060da3763b69397f4689f769040ef0943327f31",
+  "study/check_results.py": "553914bc90c229bd2fd842c8d8a5acd16205c14f5025ce7910d0d42eb3a6d3d6",
+  "study/runner.cpp": "3d1183268538517a3f714cfc0fdb75852416b90ca87014e59bef293e40f6a53b",
+  "study/top.sv": "3250d2aa981a241695420e3ecb5ae771f35cd1eb9c7a71127840556c800faeec"
+}
