@@ -1,11 +1,283 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A saved RTL trace explorer: equal throughput can hide uneven arbitration service."><title>Backpressure atlas</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
-<body><a class="skip" href="#desk">Skip to traffic desk</a><main id="ui-content">
-<header><a href="#">Backpressure atlas</a><nav aria-label="Page"><a href="#desk">Traffic desk</a><a href="#study">Study & sources</a><a href="https://github.com/Harsh23Kashyap/backpressure-atlas">Code & evidence</a></nav></header>
-<section class="intro"><div><p class="eyebrow">Vortex stream arbitration</p><h1>Same traffic.<br>Different turns.</h1><p class="lede">A busy output can keep making progress while one input gets no turn. Total throughput alone misses the difference.</p><a class="button primary" href="#desk">Replay a backpressure pattern</a><p class="fine">Saved native RTL traces. No live GPU benchmark.</p></div><div class="overview"><h2>Inputs without a turn</h2><p>Patterns with at least one eligible input receiving zero tokens in 128 measured cycles.</p><div class="barrow"><span>Grouped</span><div><i style="width:26.5823%"></i></div><strong>84 / 316</strong></div><div class="barrow"><span>Buffered</span><div><i style="width:26.5823%"></i></div><strong>84 / 316</strong></div><div class="barrow"><span>Per lane</span><div><i style="width:0%"></i></div><strong>0 / 316</strong></div><p class="equal">40,448 delivered tokens in every configuration.</p><p class="fine">A finite authored census, not an infinite-starvation or hardware-speedup claim.</p></div></section>
-<section id="desk" tabindex="-1"><div class="sectionhead"><div><p class="eyebrow">The useful check</p><h2>Keep the pattern. Inspect each turn.</h2></div><button id="export" disabled>Export regression</button></div><div id="load" role="status">Loading saved traces…</div><div id="error" hidden><p>Saved traces could not be loaded. Your notes have not been changed.</p><button id="retry">Try again</button></div><div id="workspace" hidden><aside><label for="filter">Show patterns</label><select id="filter"><option value="all">All 316 patterns</option><option value="uneven">Grouped nonservice</option><option value="fair">All inputs served or ineligible</option></select><label for="pattern">Ready-mask pattern</label><select id="pattern"></select><p id="selection" class="fine"></p><div class="legend"><p><b>0</b> Neither output ready</p><p><b>1</b> Lane 0 ready</p><p><b>2</b> Lane 1 ready</p><p><b>3</b> Both outputs ready</p></div><h3>Compare distribution</h3><div id="comparison"></div><p class="fine">Inputs 0/2 share lane 0; inputs 1/3 share lane 1. All are continuously backlogged.</p></aside><div class="canvas"><div id="arms" class="segmented" role="group" aria-label="Arbitration configuration"><button data-arm="0" aria-pressed="true">Grouped</button><button data-arm="1" aria-pressed="false">Buffered</button><button data-arm="2" aria-pressed="false">Per lane</button></div><h3 id="case-title"></h3><p id="verdict"></p><svg id="flow" viewBox="0 0 640 300" role="img" aria-labelledby="flow-title flow-desc"><title id="flow-title">Selected-cycle arbitration flow</title><desc id="flow-desc">Four inputs feed two output lanes. Text below reports the actual saved accepted transfers.</desc></svg><div id="tape" class="tape" role="group" aria-label="Repeated ready pattern"></div><div class="playback"><button id="prev">Previous</button><button id="play">Play 16 cycles</button><button id="next">Next</button><label for="cycle">Measured cycle <output id="cycle-number">1 / 128</output></label><input id="cycle" type="range" min="0" max="127" value="0"></div><p id="cycle-status" role="status" aria-live="polite"></p><div class="counts" id="counts"></div><p class="fine">A highlighted rail is an accepted transfer in this saved cycle. A grey rail may still be waiting. The four counts cover the full 128-cycle window.</p><div class="notes"><h3>Regression note</h3><p id="note-text">No note for this pattern.</p><button id="edit">Edit note</button><button id="undo" disabled>Undo last save</button><p id="notice" role="status"></p></div></div></div></section>
-<section id="study"><h2>What this establishes</h2><p>The shared arbiter advances its group decision when either output can accept. A periodic ready signal can line up one lane’s opportunities with the same group. Separate lane decisions remove that bounded nonservice in this census, with no increase in total transfers.</p><details><summary>Experiment, controls and limitations</summary><p>Every primitive ready-mask word of length one through four was retained, including rotations as separate reset-phase conditions: 316 patterns × three configurations. Each run used 32 warmup, 128 measurement and 16 drain cycles after two reset clocks. Output buffers hold two tokens per lane. The per-lane control uses two ordinary two-input round-robin arbiters.</p><p>All token routing, ordering, duplication and drain checks passed. A separate checker reconstructed 166,848 recorded cycles. Fresh executions produced byte-identical raw traces. This does not cover bursty sources, longer periods, larger arbiters, physical implementation costs or full-GPU integration. Zero service means zero within this measured window, not a theorem of infinite starvation. Output-stability-under-stall and AXI compliance were not tested.</p></details><details><summary>Connection to Shin and Tine’s paper</summary><p><a href="https://arxiv.org/abs/2503.17602">Multiport Support for Vortex OpenGPU Memory Hierarchy</a> (2025) reports little arbitration IPC difference across five GPU workloads and proposes broader traffic-pattern work. This diagnostic adds systematic asymmetric backpressure at a component. It uses <a href="https://github.com/vortexgpgpu/vortex/tree/aeb3e323e43b152e2d4a0bb490568bb2495be55e">current unmodified Vortex RTL</a>, not an asserted paper implementation revision.</p><p>The independent-lane wrapper is not claimed to implement the paper’s ArbC. Conventional buffering and per-port arbitration are controls, not new algorithms. The paper’s GPU/HBM speedups, area and power have not been reproduced. The practical extension is a source-bound regression planner for short backpressure patterns.</p></details><details><summary>Reproduce and inspect the evidence</summary><p><a href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/PROTOCOL.md">Prospective protocol</a> · <a href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/FINDINGS.md">Results and limits</a> · <a href="https://github.com/Harsh23Kashyap/backpressure-atlas/tree/main/results">First and fresh raw traces</a> · <a href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/study/check_results.py">Independent checker</a></p><p>Protocol committed before measurements at 8d20ce6; aggregation/checker frozen at b75790f. The initial missing-build-directory failure remains recorded. Native Verilator 5.054, CPU simulation, no source-semantic edits. Vortex is Apache 2.0; required notices remain in the repository.</p></details></section>
-<footer><p>Harsh Kashyap · Independent component diagnostic</p><p>No author endorsement implied. Notes stay in this browser unless exported.</p></footer></main>
-<div id="ui-toolbar" role="group" aria-label="Page display"><button id="theme" aria-pressed="false">Dark</button><button id="font" aria-label="Increase text size">A+</button></div>
-<dialog id="ui-editor-modal" aria-labelledby="note-heading"><form method="dialog"><h2 id="note-heading">Your regression note</h2><label for="note">What should a future regression check retain?</label><textarea id="note" rows="7" maxlength="3000"></textarea><div id="ui-edit-bar"><button value="cancel">Cancel</button><button id="save" value="save" class="primary">Save note</button></div><p class="fine">This edits your note only. Recorded research evidence stays unchanged.</p></form></dialog>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="A saved RTL trace explorer: equal throughput can hide uneven arbitration service."
+    />
+    <title>Backpressure atlas</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%23edf0ef%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23304f70%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M5%208h9l9%207h11M5%2016h9l9%209h11M5%2024h9l9-9M5%2032h9l9-7%22%2F%3E%3Cpath%20d%3D%22M31%2012h5v6h-5zm0%2010h5v6h-5z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to traffic desk</a>
+    <main id="ui-content">
+      <header>
+        <a href="#">Backpressure atlas</a>
+        <nav aria-label="Page">
+          <a href="#desk">Traffic desk</a><a href="#study">Study & sources</a
+          ><a href="https://github.com/Harsh23Kashyap/backpressure-atlas"
+            >Code & evidence</a
+          >
+        </nav>
+      </header>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">Vortex stream arbitration</p>
+          <h1>Same traffic.<br />Different turns.</h1>
+          <p class="lede">
+            A busy output can keep making progress while one input gets no turn.
+            Total throughput alone misses the difference.
+          </p>
+          <a class="button primary" href="#desk"
+            >Replay a backpressure pattern</a
+          >
+          <p class="fine">Saved native RTL traces. No live GPU benchmark.</p>
+        </div>
+        <div class="overview">
+          <h2>Inputs without a turn</h2>
+          <p>
+            Patterns with at least one eligible input receiving zero tokens in
+            128 measured cycles.
+          </p>
+          <div class="barrow">
+            <span>Grouped</span>
+            <div><i style="width: 26.5823%"></i></div>
+            <strong>84 / 316</strong>
+          </div>
+          <div class="barrow">
+            <span>Buffered</span>
+            <div><i style="width: 26.5823%"></i></div>
+            <strong>84 / 316</strong>
+          </div>
+          <div class="barrow">
+            <span>Per lane</span>
+            <div><i style="width: 0%"></i></div>
+            <strong>0 / 316</strong>
+          </div>
+          <p class="equal">40,448 delivered tokens in every configuration.</p>
+          <p class="fine">
+            A finite authored census, not an infinite-starvation or
+            hardware-speedup claim.
+          </p>
+        </div>
+      </section>
+      <section id="desk" tabindex="-1">
+        <div class="sectionhead">
+          <div>
+            <p class="eyebrow">The useful check</p>
+            <h2>Keep the pattern. Inspect each turn.</h2>
+          </div>
+          <div class="desk-actions">
+            <button id="export" disabled>Export regression</button>
+            <div id="ui-toolbar" role="region" aria-label="Page display">
+              <button id="theme" aria-pressed="false">Dark</button
+              ><button id="font" aria-label="Increase text size">A+</button>
+            </div>
+          </div>
+        </div>
+        <div id="load" role="status">Loading saved traces…</div>
+        <div id="error" hidden>
+          <p>
+            Saved traces could not be loaded. Your notes have not been changed.
+          </p>
+          <button id="retry">Try again</button>
+        </div>
+        <div id="workspace" hidden>
+          <div class="selection-panel">
+            <label for="filter">Show patterns</label
+            ><select id="filter">
+              <option value="all">All 316 patterns</option>
+              <option value="uneven">Grouped nonservice</option>
+              <option value="fair">
+                All inputs served or ineligible
+              </option></select
+            ><label for="pattern">Ready-mask pattern</label
+            ><select id="pattern"></select>
+            <p id="selection" class="fine"></p>
+            <div class="legend">
+              <p><b>0</b> Neither output ready</p>
+              <p><b>1</b> Lane 0 ready</p>
+              <p><b>2</b> Lane 1 ready</p>
+              <p><b>3</b> Both outputs ready</p>
+            </div>
+            <h3>Compare distribution</h3>
+            <div id="comparison"></div>
+            <p class="fine">
+              Inputs 0/2 share lane 0; inputs 1/3 share lane 1. All are
+              continuously backlogged.
+            </p>
+          </div>
+          <div class="canvas">
+            <div
+              id="arms"
+              class="segmented"
+              role="group"
+              aria-label="Arbitration configuration"
+            >
+              <button data-arm="0" aria-pressed="true">Grouped</button
+              ><button data-arm="1" aria-pressed="false">Buffered</button
+              ><button data-arm="2" aria-pressed="false">Per lane</button>
+            </div>
+            <h3 id="case-title"></h3>
+            <p id="verdict"></p>
+            <svg
+              id="flow"
+              viewBox="0 0 640 300"
+              role="img"
+              aria-labelledby="flow-title flow-desc"
+            >
+              <title id="flow-title">Selected-cycle arbitration flow</title>
+              <desc id="flow-desc">
+                Four inputs feed two output lanes. Text below reports the actual
+                saved accepted transfers.
+              </desc>
+            </svg>
+            <div
+              id="tape"
+              class="tape"
+              role="group"
+              aria-label="Repeated ready pattern"
+            ></div>
+            <div class="playback">
+              <button id="prev">Previous</button
+              ><button id="play">Play 16 cycles</button
+              ><button id="next">Next</button
+              ><label for="cycle"
+                >Measured cycle
+                <output id="cycle-number">1 / 128</output></label
+              ><input id="cycle" type="range" min="0" max="127" value="0" />
+            </div>
+            <p id="cycle-status" role="status" aria-live="polite"></p>
+            <div class="counts" id="counts"></div>
+            <p class="fine">
+              A highlighted rail is an accepted transfer in this saved cycle. A
+              grey rail may still be waiting. The four counts cover the full
+              128-cycle window.
+            </p>
+            <div class="notes">
+              <h3>Regression note</h3>
+              <p id="note-text">No note for this pattern.</p>
+              <button id="edit">Edit note</button
+              ><button id="undo" disabled>Undo last save</button>
+              <p id="notice" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="study">
+        <h2>What this establishes</h2>
+        <p>
+          The shared arbiter advances its group decision when either output can
+          accept. A periodic ready signal can line up one lane’s opportunities
+          with the same group. Separate lane decisions remove that bounded
+          nonservice in this census, with no increase in total transfers.
+        </p>
+        <details>
+          <summary>Experiment, controls and limitations</summary>
+          <p>
+            Every primitive ready-mask word of length one through four was
+            retained, including rotations as separate reset-phase conditions:
+            316 patterns × three configurations. Each run used 32 warmup, 128
+            measurement and 16 drain cycles after two reset clocks. Output
+            buffers hold two tokens per lane. The per-lane control uses two
+            ordinary two-input round-robin arbiters.
+          </p>
+          <p>
+            All token routing, ordering, duplication and drain checks passed. A
+            separate checker reconstructed 166,848 recorded cycles. Fresh
+            executions produced byte-identical raw traces. This does not cover
+            bursty sources, longer periods, larger arbiters, physical
+            implementation costs or full-GPU integration. Zero service means
+            zero within this measured window, not a theorem of infinite
+            starvation. Output-stability-under-stall and AXI compliance were not
+            tested.
+          </p>
+        </details>
+        <details>
+          <summary>Connection to Shin and Tine’s paper</summary>
+          <p>
+            <a href="https://arxiv.org/abs/2503.17602"
+              >Multiport Support for Vortex OpenGPU Memory Hierarchy</a
+            >
+            (2025) reports little arbitration IPC difference across five GPU
+            workloads and proposes broader traffic-pattern work. This diagnostic
+            adds systematic asymmetric backpressure at a component. It uses
+            <a
+              href="https://github.com/vortexgpgpu/vortex/tree/aeb3e323e43b152e2d4a0bb490568bb2495be55e"
+              >current unmodified Vortex RTL</a
+            >, not an asserted paper implementation revision.
+          </p>
+          <p>
+            The independent-lane wrapper is not claimed to implement the paper’s
+            ArbC. Conventional buffering and per-port arbitration are controls,
+            not new algorithms. The paper’s GPU/HBM speedups, area and power
+            have not been reproduced. The practical extension is a source-bound
+            regression planner for short backpressure patterns.
+          </p>
+        </details>
+        <details>
+          <summary>Reproduce and inspect the evidence</summary>
+          <p>
+            <a
+              href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/PROTOCOL.md"
+              >Prospective protocol</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/FINDINGS.md"
+              >Results and limits</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/backpressure-atlas/tree/main/results"
+              >First and fresh raw traces</a
+            >
+            ·
+            <a
+              href="https://github.com/Harsh23Kashyap/backpressure-atlas/blob/main/study/check_results.py"
+              >Independent checker</a
+            >
+          </p>
+          <p>
+            Protocol committed before measurements at 8d20ce6;
+            aggregation/checker frozen at b75790f. The initial
+            missing-build-directory failure remains recorded. Native Verilator
+            5.054, CPU simulation, no source-semantic edits. Vortex is Apache
+            2.0; required notices remain in the repository.
+          </p>
+        </details>
+      </section>
+      <footer>
+        <p>Harsh Kashyap · Independent component diagnostic</p>
+        <p>
+          No author endorsement implied. Notes stay in this browser unless
+          exported.
+        </p>
+      </footer>
+    </main>
+
+    <dialog id="ui-editor-modal" aria-labelledby="note-heading">
+      <form method="dialog">
+        <h2 id="note-heading">Your regression note</h2>
+        <label for="note">What should a future regression check retain?</label
+        ><textarea id="note" rows="7" maxlength="3000"></textarea>
+        <div id="ui-edit-bar">
+          <button value="cancel">Cancel</button
+          ><button id="save" value="save" class="primary">Save note</button>
+        </div>
+        <p id="storage-status" class="fine" role="status"></p>
+        <p class="fine">
+          This edits your note only. Recorded research evidence stays unchanged.
+        </p>
+      </form>
+    </dialog>
+  </body>
+</html>
