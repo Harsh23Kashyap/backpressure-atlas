@@ -327,9 +327,12 @@ function clearEvidence() {
   for (const id of ["pattern", "flow", "tape", "counts", "comparison"])
     $(id).replaceChildren();
 }
-async function load() {
+async function load(retrying = false) {
+  const retry = $("retry");
+  if (retrying && retry.getAttribute("aria-disabled") === "true") return;
+  if (retrying) retry.setAttribute("aria-disabled", "true");
   clearEvidence();
-  $("error").hidden = true;
+  if (!retrying) $("error").hidden = true;
   $("load").hidden = false;
   try {
     const response = await fetch("atlas.json");
@@ -367,14 +370,17 @@ async function load() {
     $("filter").disabled = false;
     $("export").disabled = false;
     options();
+    if (document.activeElement === retry) $("pattern").focus({ preventScroll: true });
+    $("error").hidden = true;
   } catch {
     clearEvidence();
     $("error").hidden = false;
   } finally {
+    if (retrying) retry.removeAttribute("aria-disabled");
     $("load").hidden = true;
   }
 }
-$("retry").addEventListener("click", load);
+$("retry").addEventListener("click", () => load(true));
 $("filter").addEventListener("change", options);
 $("pattern").addEventListener("change", () => {
   selected = atlas.cases[Number($("pattern").value)];
@@ -514,15 +520,15 @@ $("font").addEventListener("click", () => {
   scale = scale === 1 ? 1.15 : scale === 1.15 ? 1.3 : 1;
   document.documentElement.style.setProperty("--font-scale", scale);
   if (selected) draw();
+  $("font").textContent = scale === 1 ? "A+" : `${Math.round(scale * 100)}%`;
   $("font").setAttribute(
     "aria-label",
-    scale === 1
+    $("font").textContent + " " + (scale === 1
       ? "Increase text size"
       : scale === 1.15
         ? "Increase text size to 130 percent"
-        : "Reset text size to 100 percent",
+        : "Reset text size to 100 percent"),
   );
-  $("font").textContent = scale === 1 ? "A+" : `${Math.round(scale * 100)}%`;
 });
 load();
 
