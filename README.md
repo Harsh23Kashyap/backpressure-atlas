@@ -1,5 +1,7 @@
 # Backpressure atlas
 
+[Study website](https://harsh23kashyap.github.io/backpressure-atlas/)
+
 A short-pattern regression desk for Vortex stream arbitration. Three native RTL configurations deliver equal total traffic while distributing service differently under periodic output backpressure.
 
 Read [FINDINGS.md](FINDINGS.md) for the measured result and limits; [PROTOCOL.md](PROTOCOL.md) for the prospective design. The interactive website replays all 316 patterns and lets a reviewer export a selected regression condition with source and evidence references.
